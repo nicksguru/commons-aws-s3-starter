@@ -51,6 +51,16 @@ To browse the API documentation, click [here](https://nicks.guru/commons/commons
 This software adheres to the BDD (Behavior-Driven Development) approach. See module usage examples in Cucumber
 test [scenarios](src/test/resources/cucumber/) and [steps](src/test/java/guru/nicks/cucumber/).
 
+### Usage Examples
+
+Copy-paste-ready boilerplate for the classes of this module, one page per class (docs mirror the package structure).
+
+#### `guru.nicks.commons.aws.s3.impl` — AWS S3 file storage
+
+| Class | Purpose |
+|---|---|
+| [S3CloudFileStorageServiceImpl](docs/guru/nicks/commons/aws/s3/impl/S3CloudFileStorageServiceImpl.md) | `CloudFileStorageService` over AWS S3: `s3://bucket/key` object IDs, streaming uploads with SHA-256 checksums and metadata |
+
 ## AI Tip
 
 Grab a 10% discount on **GLM Coding Plan**.
