@@ -57,17 +57,16 @@ Copy-paste-ready boilerplate for the classes of this module, one page per class 
 
 #### `guru.nicks.commons.aws.s3.impl` — AWS S3 file storage
 
-| Class | Purpose |
-|---|---|
+| Class                                                                                                 | Purpose                                                                                                                    |
+|-------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
 | [S3CloudFileStorageServiceImpl](docs/guru/nicks/commons/aws/s3/impl/S3CloudFileStorageServiceImpl.md) | `CloudFileStorageService` over AWS S3: `s3://bucket/key` object IDs, streaming uploads with SHA-256 checksums and metadata |
 
 ## AI Tip
 
 Grab a 10% discount on **GLM Coding Plan**.
 
-🚀 Full support for 10+ top coding tools such as Claude Code, Cursor, Cline, Kilo Code, Roo Code, Sweep AI - starting at
-just $3 per month. **[Subscribe now](https://z.ai/subscribe?ic=FQFBJRY7RM)** and take advantage of the limited-time
-offer.
+🚀 Full support for 10+ top coding tools such as Claude Code, Cursor, Cline, Kilo Code, Roo Code.
+**[Subscribe now](https://z.ai/subscribe?ic=FQFBJRY7RM)** and take advantage of the limited-time offer.
 
 ![score](assets/glm47-score.png)
 
