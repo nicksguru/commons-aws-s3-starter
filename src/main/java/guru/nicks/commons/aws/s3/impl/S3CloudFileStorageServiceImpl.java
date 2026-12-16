@@ -65,6 +65,14 @@ public class S3CloudFileStorageServiceImpl implements CloudFileStorageService {
     private static final boolean POSIX_ATTRIBUTES_SUPPORTED =
             FileSystems.getDefault().supportedFileAttributeViews().contains("posix");
 
+    /**
+     * Hard upper bound for a single upload, as documented in {@link CloudFileStorageService}: the stream must be read
+     * fully to calculate its checksum, however no more than {@link Integer#MAX_VALUE} bytes can be read.
+     */
+    private static final long MAX_UPLOAD_SIZE_BYTES = Integer.MAX_VALUE;
+
+    private static final int IO_BUFFER_SIZE = 8 * 1024;
+
     @NonNull // Lombok creates runtime nullness check for this own annotation only
     private final S3Client s3Client;
 
@@ -246,7 +254,7 @@ public class S3CloudFileStorageServiceImpl implements CloudFileStorageService {
 
     /**
      * Copies the stream into a temporary file computing its SHA-256 checksum on the fly, so that files of arbitrary
-     * size can be uploaded without buffering them in memory.
+     * size (up to {@link #MAX_UPLOAD_SIZE_BYTES}) can be uploaded without buffering them in memory.
      * <p>
      * Temp-directory hardening: the file is created inside the isolated owner-only spool directory (see
      * {@link #getSpoolDirectory()}) with 'rw-------' permissions applied atomically at creation time, so there is no
@@ -260,7 +268,8 @@ public class S3CloudFileStorageServiceImpl implements CloudFileStorageService {
      *
      * @param inputStream content to spool
      * @return spooled content with its checksum
-     * @throws IOException stream failure
+     * @throws IOException              stream failure
+     * @throws IllegalArgumentException stream is larger than {@link #MAX_UPLOAD_SIZE_BYTES}
      */
     private SpooledContent spoolContent(InputStream inputStream) throws IOException {
         Path tempFile = createSpoolFile(getSpoolDirectory());
@@ -268,8 +277,21 @@ public class S3CloudFileStorageServiceImpl implements CloudFileStorageService {
 
         try (var outputStream = Files.newOutputStream(tempFile);
                 var digestInputStream = new DigestInputStream(inputStream, digest)) {
-            digestInputStream.transferTo(outputStream);
-        } catch (IOException e) {
+            byte[] buffer = new byte[IO_BUFFER_SIZE];
+            long totalBytes = 0;
+            int length;
+
+            // read the stream fully, enforcing the documented size cap
+            while ((length = digestInputStream.read(buffer)) > 0) {
+                totalBytes += length;
+
+                if (totalBytes > MAX_UPLOAD_SIZE_BYTES) {
+                    throw new IllegalArgumentException("Stream is larger than " + MAX_UPLOAD_SIZE_BYTES + " bytes");
+                }
+
+                outputStream.write(buffer, 0, length);
+            }
+        } catch (IOException | RuntimeException e) {
             // the partially written file is useless - remove it without masking the original failure
             try {
                 Files.deleteIfExists(tempFile);
